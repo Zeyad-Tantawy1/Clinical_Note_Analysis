@@ -64,4 +64,4 @@ PHP 8 · MySQL (mysqli, prepared statements) · custom MVC · JavaScript · Char
 ---
 
 Built by **Zeyad Tantawy** and team ·
-[LinkedIn](https://www.linkedin.com/in/zeyad-tantawy-6a5859314/) · [GitHub](https://github.com/Zeyad-Tantawy1)
+[LinkedIn](https://www.linkedin.com/in/zeyad-tantawy/) · [GitHub](https://github.com/Zeyad-Tantawy1)

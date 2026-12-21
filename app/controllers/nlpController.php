@@ -60,7 +60,8 @@ class nlpController extends Controller {
             throw new Exception('Google API key is not configured');
         }
 
-        $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=' . GOOGLE_API_KEY;
+        // gemini-pro has been retired; the model is configurable through GEMINI_MODEL
+        $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . GEMINI_MODEL . ':generateContent';
         
         $data = [
             'contents' => [
@@ -97,10 +98,10 @@ class nlpController extends Controller {
             CURLOPT_POST => true,
             CURLOPT_POSTFIELDS => json_encode($data),
             CURLOPT_HTTPHEADER => [
-                'Content-Type: application/json'
+                'Content-Type: application/json',
+                'x-goog-api-key: ' . GOOGLE_API_KEY   // key in a header, not in the URL
             ],
-            CURLOPT_SSL_VERIFYPEER => true,
-            CURLOPT_VERBOSE => true
+            CURLOPT_SSL_VERIFYPEER => true
         ]);
 
         $response = curl_exec($ch);

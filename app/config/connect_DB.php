@@ -1,5 +1,7 @@
 <?php
-define('GOOGLE_API_KEY', 'AIzaSyD5vGPPA5E509JfnnxTXlNFDiR8ejewdEg');
+// Set these in your server environment (or Apache SetEnv). Never commit real keys.
+define('GOOGLE_API_KEY', getenv('GOOGLE_API_KEY') ?: '');
+define('GEMINI_MODEL', getenv('GEMINI_MODEL') ?: 'gemini-2.5-flash');
 
 if (!class_exists('Database'))
 {
@@ -7,10 +9,10 @@ if (!class_exists('Database'))
         private static $instance = null;
         private $conn;
         private function __construct() {
-            $host = 'localhost';
-            $user = 'hoho';
-            $password = '1234';
-            $dbname = 'project';
+            $host = getenv('DB_HOST') ?: 'localhost';
+            $user = getenv('DB_USER') ?: 'root';
+            $password = getenv('DB_PASS') ?: '';
+            $dbname = getenv('DB_NAME') ?: 'project';
             $this->conn = new mysqli($host, $user, $password, $dbname);
             if ($this->conn->connect_error) {
                 throw new Exception("Connection failed: " . $this->conn->connect_error);

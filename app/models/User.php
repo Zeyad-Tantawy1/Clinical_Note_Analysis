@@ -45,8 +45,15 @@ class User {
         $result = mysqli_stmt_get_result($stmt);
         
         if ($user = mysqli_fetch_assoc($result)) {
-            // In a production environment, use password_verify() with hashed passwords
-            if ($password === $user['pass']) { 
+            $stored = $user['pass'];
+            $valid = password_verify($password, $stored);
+            // Accounts created before hashing was added still hold the plain password:
+            // accept it once and replace it with a hash.
+            if (!$valid && password_get_info($stored)['algo'] === null && hash_equals($stored, $password)) {
+                $valid = true;
+                $this->changePassword($user['id'], $password);
+            }
+            if ($valid) { 
                 return [
                     'id' => $user['id'],
                     'username' => $user['username'],
@@ -159,10 +166,11 @@ public $errors = ['email' => '', 'password' => ''];
         
         $sql = "INSERT INTO {$this->table} (username, email, pass, role) VALUES (?, ?, ?, ?)";
         $stmt = mysqli_prepare($this->conn, $sql);
+        $hashedPassword = password_hash($data['pass'], PASSWORD_DEFAULT);
         mysqli_stmt_bind_param($stmt, "ssss", 
             $data['username'], 
             $data['email'], 
-            $data['pass'], // Use $hashedPassword in production
+            $hashedPassword,
             $data['role']
         );
         
@@ -175,12 +183,11 @@ public $errors = ['email' => '', 'password' => ''];
 
     // Change password
     public function changePassword($userId, $newPassword) {
-        // In production, hash the new password
-        // $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+        $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
         
         $sql = "UPDATE {$this->table} SET pass = ? WHERE id = ?";
         $stmt = mysqli_prepare($this->conn, $sql);
-        mysqli_stmt_bind_param($stmt, "si", $newPassword, $userId);
+        mysqli_stmt_bind_param($stmt, "si", $hashedPassword, $userId);
         $success = mysqli_stmt_execute($stmt);
         mysqli_stmt_close($stmt);
         return $success;
@@ -268,10 +275,11 @@ public $errors = ['email' => '', 'password' => ''];
     public function updateUserDetails($id, $data) {
         $sql = "UPDATE {$this->table} SET username = ?, email = ?, pass = ?, role = ? WHERE id = ?";
         $stmt = mysqli_prepare($this->conn, $sql);
+        $hashedPassword = password_hash($data['pass'], PASSWORD_DEFAULT);
         mysqli_stmt_bind_param($stmt, "ssssi", 
             $data['username'], 
             $data['email'], 
-            $data['pass'],
+            $hashedPassword,
             $data['role'],
             $id
         );

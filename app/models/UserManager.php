@@ -10,7 +10,8 @@ class UserManager {
 
     public function addUser($id, $username, $email, $password) {
         $stmt = $this->conn->prepare("INSERT INTO users (id, username, email, pass) VALUES (?, ?, ?, ?)");
-        $stmt->bind_param("isss", $id, $username, $email, $password);
+        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+        $stmt->bind_param("isss", $id, $username, $email, $hashedPassword);
         return $stmt->execute();
     }
 
